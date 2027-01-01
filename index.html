@@ -216,7 +216,7 @@ async function loadMine(){const st=$("mineState");if(!store.get("profile",{}).de
 st.innerHTML='<div class="empty">جارٍ تحميل إعلاناتك…</div>';
 try{const mine=await rpc("my_listings",{p_device_token:token()});store.set("mine",mine);
 const full=mine.map(m=>{const pub=listings.find(l=>l.id===m.id);return pub?{...m,listing_photos:pub.listing_photos,food_details:pub.food_details}:m});
-st.innerHTML="";$("mineGrid").innerHTML=full.length?full.map(l=>card(l,true)).join(""):'<div class="empty">لا إعلانات لك بعد.<br><button class="btn amber" onclick="openEditor(\'goods\')">أضف إعلاناً</button></div>'}
+st.innerHTML="";$("mineGrid").innerHTML=full.length?full.map(l=>card(l,true)).join(""):'<div class="empty">لا إعلانات لك بعد.<br>اضغط زر + لنشر أول إعلان.</div>'}
 catch(e){st.innerHTML=`<div class="error">${esc(e.message)} <button class="btn light" onclick="loadMine()">إعادة المحاولة</button></div>`}}
 async function setStatus(id,s){try{await rpc("set_listing_status",{p_device_token:token(),p_listing_id:id,p_status:s});toast("حُدثت الحالة");await loadListings();loadMine()}catch(e){toast(e.message)}}
 async function deleteMine(id){if(!confirm("حذف هذا الإعلان؟"))return;try{await rpc("delete_listing",{p_device_token:token(),p_listing_id:id});toast("حُذف الإعلان");await loadListings();loadMine()}catch(e){toast(e.message)}}
