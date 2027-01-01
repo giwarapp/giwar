@@ -21,7 +21,7 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--
 h1{margin:0;font-size:26px;font-weight:900}.sub{opacity:.88;margin-top:3px;font-size:15px}.wrap{max-width:900px;margin:auto;padding:16px}
 .banner{background:linear-gradient(135deg,#fff7e0,#fdf0d5);border:1px solid #f2d492;border-radius:20px;padding:14px 16px;margin:14px 0;line-height:1.7;box-shadow:0 6px 18px #d9770614}.banner b{font-size:18px}button.banner{width:100%;text-align:start;font:inherit;color:var(--ink);cursor:pointer}
 .searchwrap{position:relative;margin-top:14px}.searchwrap svg{position:absolute;top:50%;transform:translateY(-50%);inset-inline-start:16px;width:21px;height:21px;stroke:var(--muted);pointer-events:none}.search{width:100%;padding:15px 17px;padding-inline-start:46px;border:1px solid var(--line);border-radius:999px;font-size:16px;background:#fff}
-.chips{display:flex;gap:4px;margin:10px 0;flex-wrap:nowrap;background:#ece7da;border:1px solid #e2dccb;border-radius:16px;padding:4px}.chip{flex:1 1 0;min-width:0;padding:10px 4px;border-radius:12px;border:0;background:transparent;color:#6b6f66;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .18s ease}.chip:active{transform:scale(.97)}.chip:active{transform:scale(.96)}
+.chips{display:flex;gap:4px;margin:10px 0;flex-wrap:nowrap;background:#ece7da;border:1px solid #e2dccb;border-radius:16px;padding:4px}.chip{flex:1 1 0;min-width:0;padding:10px 2px;overflow:hidden;text-overflow:ellipsis;border-radius:12px;border:0;background:transparent;color:#6b6f66;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap;transition:all .18s ease}.chip:active{transform:scale(.97)}.chip:active{transform:scale(.96)}
 .chip.on{background:linear-gradient(145deg,var(--ink2),var(--ink));color:#fff;box-shadow:0 5px 12px #23272b40,inset 0 1px 0 #ffffff30}#modeChips .chip.on{background:linear-gradient(145deg,#f5a623,#e8890c);box-shadow:0 5px 12px #e8890c55,inset 0 1px 0 #ffffff40}.chip.amber.on{background:linear-gradient(135deg,var(--amber2),var(--amber));box-shadow:0 8px 18px #d9770640}
 .grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 4px 16px #0001;cursor:pointer}
@@ -161,7 +161,7 @@ $("nav").innerHTML=NAV.map(n=>`<button data-v="${n[0]}" onclick="show('${n[0]}')
 function chips(el,items,val,fn){$(el).innerHTML=items.map(i=>`<button class="chip ${i[0]===val?"on":""} ${el==="modeChips"?"amber":""}" onclick="${fn}('${i[0]}')">${i[1]}</button>`).join("")}
 function setKind(v){kindFilter=v;drawChips();render()}function setMode(v){modeFilter=v;drawChips();render()}
 function drawChips(){chips("kindChips",[["all","🏠 الكل"],["goods","🛠️ سلع ومعدات"],["service","🧰 خدمات محلية"]],kindFilter,"setKind");
-chips("modeChips",[["all","✨ كل الأوضاع"],["sale","🏷️ بيع"],["rent","🔑 إيجار"],["gift","🎁 إهداء"]],modeFilter,"setMode")}
+chips("modeChips",[["all","✨ الأوضاع"],["sale","🏷️ بيع"],["rent","🔑 إيجار"],["gift","🎁 إهداء"]],modeFilter,"setMode")}
 $("cat").innerHTML='<option value="all">كل الأقسام</option>'+[...GOODS,...SERVICES].filter((v,i,a)=>a.indexOf(v)===i).map(c=>`<option>${c}</option>`).join("");
 ["q","cat","sort"].forEach(id=>$(id).addEventListener("input",render));
 async function ensureRegistered(){const p=store.get("profile",null);if(p?.device_id)return p;
