@@ -97,7 +97,7 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(680px,94vw);width:680
 <p><b>أهداف التطبيق:</b> إحياء روح الجوار والتعاون، وتيسير تبادل المنافع والخدمات بين الجيران، وحفظ النعمة من الهدر، وتقليل كلفة الشراء والإيجار داخل الحي.</p>
 <p><b>شروط الاستخدام:</b></p>
 <ul style="line-height:2">
-<li>التسجيل برقم جوال يبدأ بـ 05 من 10 خانات، وهو رقم الحساب، مع الاسم وكلمة مرور يختارها المستخدم ويعرفها هو ومالك التطبيق فقط، فإن نسيها أعطاه إياها المالك أو المشرفون، ولهم تغييرها له</li>
+<li>التسجيل برقم جوال يبدأ بـ 05 من 10 خانات، وهو رقم الحساب، مع الاسم وكلمة مرور يختارها المستخدم ويعرفها هو ومالك التطبيق فقط، فإن نسيها أعطاه إياها مالك التطبيق وحده، وله تغييرها له</li>
 <li>الإعلانات تنشر فوراً دون اعتماد المشرفين، ومالك التطبيق والمشرفون لهم صلاحية حذف أي إعلان مخالف.</li>
 <li>يُمنع نشر ما يخالف الشرع أو النظام المعمول به في المملكة العربية السعودية، أو ما يضر بالجيران.</li>
 <li>رقم الجوال مخفي افتراضياً ولا يظهر إلا باختيار صاحبه.</li>
@@ -373,13 +373,13 @@ const ns=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body
 store.set("admin_session",{access_token:ns.access_token,refresh_token:ns.refresh_token,email:ns.user?.email||s.email});
 return rpc(name,args,ns.access_token)}}
 async function loadAdmin(){const box=$("adminData");if(!box)return;box.innerHTML='<p class="small">جارٍ التحميل…</p>';
-try{const [p,admins,accounts]=await Promise.all([adminRpc("admin_pending",{}),adminRpc("admin_admins",{}),adminRpc("admin_accounts",{})]);
+try{const [p,admins,accounts]=await Promise.all([adminRpc("admin_pending",{}),adminRpc("admin_admins",{}),adminRpc("admin_accounts",{}).catch(()=>null)]);
 box.innerHTML=`<h3>بلاغات مفتوحة (${p.reports.length})</h3>`+(p.reports.map(r=>`<div class="adminitem">${esc(r.reason)}<br>
 <button class="btn amber" onclick="adminAct('admin_resolve_report',{p_report_id:'${r.id}',p_resolved:true,p_note:''})">إغلاق البلاغ</button>
 ${r.listing_id?`<button class="btn red" onclick="adminAct('admin_delete_listing',{p_listing_id:'${r.listing_id}',p_note:''})">حذف الإعلان</button>`:""}</div>`).join("")||'<p class="small">لا بلاغات مفتوحة.</p>')
 +`<h3>المشرفون</h3>`+admins.map(a=>`<div class="adminitem">${esc(a.display_name||a.email)} · ${a.role==="owner"?"المالك الرئيسي":"مشرف"} · ${esc(a.email)}
 ${a.role!=="owner"?`<button class="btn red" onclick="adminAct('admin_remove_admin',{p_user_id:'${a.user_id}'})">إزالة</button>`:""}</div>`).join("")
-+`<h3>حسابات الجيران (${accounts.length})</h3>`+accounts.map(a=>`<div class="adminitem">${esc(a.display_name)} · ${esc(a.phone||"")} · كلمة المرور: <b>${esc(a.password||"لم تُعيَّن بعد")}</b><br><input id="pw-${a.id}" placeholder="كلمة مرور جديدة"><button class="btn amber" onclick="setAccountPassword('${a.id}')">تغيير كلمة المرور</button></div>`).join("")
++(accounts?`<h3>حسابات الجيران (${accounts.length}) — للمالك فقط</h3>`+accounts.map(a=>`<div class="adminitem">${esc(a.display_name)} · ${esc(a.phone||"")} · كلمة المرور: <b>${esc(a.password||"لم تُعيَّن بعد")}</b><br><input id="pw-${a.id}" placeholder="كلمة مرور جديدة"><button class="btn amber" onclick="setAccountPassword('${a.id}')">تغيير كلمة المرور</button></div>`).join(""):"")
 +`<label>بريد مشرف جديد (للمالك فقط، بعد إنشاء حسابه في Supabase Auth)</label><input id="newAdminEmail" type="email">
 <label>اسمه</label><input id="newAdminName"><button class="btn" onclick="addAdmin()">إضافة مشرف</button>`}
 catch(e){box.innerHTML=`<div class="error">${esc(e.message)}</div>`}}
