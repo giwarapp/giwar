@@ -83,7 +83,7 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(680px,94vw);width:680
 <section id="view-profile" class="hidden">
 <div class="panel"><h2>ملفي</h2><div id="profileState" class="small"></div>
 <label>الاسم *</label><input id="pName" autocomplete="name">
-<label>رمز الحي *</label><input id="pCode" autocomplete="off" placeholder="يُكتب مرة واحدة ولا يُحفظ في الصفحة">
+<label>كلمة المرور *</label><input id="pCode" type="password" autocomplete="current-password" placeholder="اخترها أول مرة، وبها تدخل بعدها">
 <div class="row"><div><label>رقم الجوال * (رقم حسابك، مخفي افتراضياً)</label><input id="pPhone" inputmode="tel" placeholder="05xxxxxxxx"></div>
 <div><label>رقم واتساب (إن اختلف)</label><input id="pWa" inputmode="tel" placeholder="05xxxxxxxx"></div></div>
 <label class="check"><input type="checkbox" id="pShowPhone"> إظهار رقم جوالي في إعلاناتي</label>
@@ -93,11 +93,11 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(680px,94vw);width:680
 <div class="panel"><button class="btn amber" style="width:100%" onclick="document.getElementById('aboutBody').classList.toggle('hidden')">من نحن</button><div id="aboutBody" class="hidden"><div style="text-align:center;padding:14px 0 4px"><svg viewBox="0 0 512 512" style="width:110px;height:110px;border-radius:26px;background:#23272b;padding:14px"><path d="M92 282 196 178l104 104v118H92z" fill="#f7f3ea"/><path d="M252 282l82-82 86 86v114H252z" fill="#d97706"/><rect x="172" y="306" width="48" height="94" rx="24" fill="#23272b"/><circle cx="386" cy="126" r="34" fill="#f59e0b"/></svg><div style="font-weight:800;font-size:20px;margin-top:6px">جوار Giwar</div></div>
 
 <p><b>جوار Giwar</b> تطبيق وموقع يخدم أهل <b>حي النخيل بالهفوف</b>، يقرّب الجيران: بيع وشراء السلع المستعملة والمعدات، وإيجارها وإهداؤها، والخدمات المحلية بين أهل الحي، وقسم <b>حفظ النعمة</b> لوضع فائض الطعام أمام المنزل ليأخذه من يحتاجه.</p>
-<p><b>الجهة المستهدفة:</b> سكان حي النخيل بالهفوف حصراً، والدخول برقم الجوال ورمز الحي.</p>
+<p><b>الجهة المستهدفة:</b> سكان حي النخيل بالهفوف حصراً، والدخول برقم الجوال وكلمة المرور.</p>
 <p><b>أهداف التطبيق:</b> إحياء روح الجوار والتعاون، وتيسير تبادل المنافع والخدمات بين الجيران، وحفظ النعمة من الهدر، وتقليل كلفة الشراء والإيجار داخل الحي.</p>
 <p><b>شروط الاستخدام:</b></p>
 <ul style="line-height:2">
-<li>التسجيل برقم جوال يبدأ بـ 05 من 10 خانات، وهو رقم الحساب، مع الاسم ورمز الحي. (رمز الحي عند مالك التطبيق)</li>
+<li>التسجيل برقم جوال يبدأ بـ 05 من 10 خانات، وهو رقم الحساب، مع الاسم وكلمة مرور يختارها المستخدم ويعرفها هو ومالك التطبيق فقط، فإن نسيها أعطاه إياها المالك أو المشرفون، ولهم تغييرها له</li>
 <li>الإعلانات تنشر فوراً دون اعتماد المشرفين، ومالك التطبيق والمشرفون لهم صلاحية حذف أي إعلان مخالف.</li>
 <li>يُمنع نشر ما يخالف الشرع أو النظام المعمول به في المملكة العربية السعودية، أو ما يضر بالجيران.</li>
 <li>رقم الجوال مخفي افتراضياً ولا يظهر إلا باختيار صاحبه.</li>
@@ -177,18 +177,18 @@ chips("modeChips",[["all","✨ الكل"],["sale","🏷️ بيع"],["rent","�
 $("cat").innerHTML='<option value="all">كل الأقسام</option>'+[...GOODS,...SERVICES].filter((v,i,a)=>a.indexOf(v)===i).map(c=>`<option>${c}</option>`).join("");
 ["q","cat","sort"].forEach(id=>$(id).addEventListener("input",render));
 async function ensureRegistered(){const p=store.get("profile",null);if(p?.device_id)return p;
-show("profile");throw new Error("اكتب اسمك ورقم جوالك ورمز الحي في «ملفي» أولاً ثم اضغط حفظ")}
+show("profile");throw new Error("اكتب اسمك ورقم جوالك وكلمة المرور في «ملفي» أولاً ثم اضغط حفظ")}
 function fillProfile(){const p=store.get("profile",{});$("pName").value=p.name||"";$("pPhone").value=p.phone||"";$("pWa").value=p.whatsapp||"";
 $("pShowPhone").checked=!!p.show_phone;$("pShowWa").checked=!!p.show_whatsapp;
-$("profileState").textContent=p.device_id?("مسجل باسم "+p.name+" · يمكنك النشر فوراً"):"أول مرة: الاسم ورقم الجوال 05 ورمز الحي. رقم جوالك هو رقم حسابك الأساسي، وبه تدخل من أي جهاز."}
+$("profileState").textContent=p.device_id?("مسجل باسم "+p.name+" · يمكنك النشر فوراً"):"أول مرة: الاسم ورقم الجوال 05 وكلمة مرور تختارها. رقم جوالك هو رقم حسابك، وبكلمة المرور تدخل من أي جهاز."}
 $("notifyBtn").onclick=async()=>{if(!window.Notification){toast("متصفحك لا يدعم الإشعارات");return}const r=await Notification.requestPermission();if(r==="granted"){try{notifyNow("جوار Giwar",{body:"فُعّلت إشعارات الرسائل ✅",icon:GIWAR_ICON,badge:GIWAR_ICON})}catch{}}toast(r==="granted"?"فُعّلت إشعارات الرسائل":"لم يُسمح بالإشعارات")};
 $("logoutBtn").onclick=()=>{if(!store.get("profile",{}).device_id){toast("أنت غير مسجل أصلاً");return}if(!confirm("تسجيل الخروج من هذا الجهاز؟ ستبقى إعلاناتك ومحادثاتك مربوطة بتسجيلك الحالي، ولن تراها بعد الخروج إلا إذا عدت بنفس الجهاز قبل الخروج. للنشر أو المراسلة بعدها سجّل الاسم ورمز الحي من جديد."))return;["profile","device_token","mine"].forEach(k=>localStorage.removeItem("giwar_"+k));fillProfile();updateBell();toast("تم تسجيل الخروج من هذا الجهاز")};
 $("saveProfile").onclick=async()=>{try{const name=$("pName").value.trim(),code=$("pCode").value.trim();
 const phone=$("pPhone").value.replace(/[^0-9]/g,"");
 if(name.length<2)throw new Error("اكتب الاسم");
 if(!/^05[0-9]{8}$/.test(phone))throw new Error("اكتب رقم جوال صحيحاً يبدأ بـ 05 ومكوّناً من 10 أرقام");
-if(!code)throw new Error("اكتب رمز الحي");
-const reg=await rpc("register_phone",{p_display_name:name,p_neighborhood_code:code,p_device_token:token(),p_phone:phone});$("pCode").value="";
+if(code.length<4)throw new Error("كلمة المرور 4 أحرف أو أرقام على الأقل");
+const reg=await rpc("register_password",{p_display_name:name,p_phone:phone,p_password:code,p_device_token:token()});$("pCode").value="";
 store.set("profile",{...reg,name,phone:$("pPhone").value.trim(),whatsapp:$("pWa").value.trim(),show_phone:$("pShowPhone").checked,show_whatsapp:$("pShowWa").checked});
 fillProfile();updateBell();toast("حُفظت بياناتك، ويمكنك النشر فوراً")}catch(e){toast(e.message)}};
 async function openDetail(id){const l=listings.find(x=>x.id===id)||store.get("mine",[]).find(x=>x.id===id);if(!l)return;
@@ -222,7 +222,7 @@ toast("حُجزت لك حتى "+new Date(r.expires_at).toLocaleTimeString("ar-SA
 async function cancelReserve(id){try{await rpc("cancel_reservation",{p_device_token:token(),p_listing_id:id});toast("أُلغي الحجز");await loadListings()}catch(e){toast(e.message)}}
 async function foodLocation(id){try{await ensureRegistered();const r=await rpc("get_food_location",{p_device_token:token(),p_listing_id:id});
 $("locBox").innerHTML=esc(r.place_description||"")+(r.maps_url?`<br><a target="_blank" rel="noopener" href="${esc(r.maps_url)}">فتح الموقع في الخرائط</a>`:"")}catch(e){toast(e.message)}}
-async function loadMine(){const st=$("mineState");if(!store.get("profile",{}).device_id){st.innerHTML='<div class="empty">سجّل اسمك ورمز الحي في «ملفي» أولاً.</div>';$("mineGrid").innerHTML="";return}
+async function loadMine(){const st=$("mineState");if(!store.get("profile",{}).device_id){st.innerHTML='<div class="empty">سجّل اسمك ورقم جوالك وكلمة المرور في «ملفي» أولاً.</div>';$("mineGrid").innerHTML="";return}
 st.innerHTML='<div class="empty">جارٍ تحميل إعلاناتك…</div>';
 try{const mine=await rpc("my_listings",{p_device_token:token()});store.set("mine",mine);
 const full=mine.map(m=>{const pub=listings.find(l=>l.id===m.id);return pub?{...m,listing_photos:pub.listing_photos,food_details:pub.food_details}:m});
@@ -373,15 +373,19 @@ const ns=await api("/auth/v1/token?grant_type=refresh_token",{method:"POST",body
 store.set("admin_session",{access_token:ns.access_token,refresh_token:ns.refresh_token,email:ns.user?.email||s.email});
 return rpc(name,args,ns.access_token)}}
 async function loadAdmin(){const box=$("adminData");if(!box)return;box.innerHTML='<p class="small">جارٍ التحميل…</p>';
-try{const [p,admins]=await Promise.all([adminRpc("admin_pending",{}),adminRpc("admin_admins",{})]);
+try{const [p,admins,accounts]=await Promise.all([adminRpc("admin_pending",{}),adminRpc("admin_admins",{}),adminRpc("admin_accounts",{})]);
 box.innerHTML=`<h3>بلاغات مفتوحة (${p.reports.length})</h3>`+(p.reports.map(r=>`<div class="adminitem">${esc(r.reason)}<br>
 <button class="btn amber" onclick="adminAct('admin_resolve_report',{p_report_id:'${r.id}',p_resolved:true,p_note:''})">إغلاق البلاغ</button>
 ${r.listing_id?`<button class="btn red" onclick="adminAct('admin_delete_listing',{p_listing_id:'${r.listing_id}',p_note:''})">حذف الإعلان</button>`:""}</div>`).join("")||'<p class="small">لا بلاغات مفتوحة.</p>')
 +`<h3>المشرفون</h3>`+admins.map(a=>`<div class="adminitem">${esc(a.display_name||a.email)} · ${a.role==="owner"?"المالك الرئيسي":"مشرف"} · ${esc(a.email)}
 ${a.role!=="owner"?`<button class="btn red" onclick="adminAct('admin_remove_admin',{p_user_id:'${a.user_id}'})">إزالة</button>`:""}</div>`).join("")
++`<h3>حسابات الجيران (${accounts.length})</h3>`+accounts.map(a=>`<div class="adminitem">${esc(a.display_name)} · ${esc(a.phone||"")} · كلمة المرور: <b>${esc(a.password||"لم تُعيَّن بعد")}</b><br><input id="pw-${a.id}" placeholder="كلمة مرور جديدة"><button class="btn amber" onclick="setAccountPassword('${a.id}')">تغيير كلمة المرور</button></div>`).join("")
 +`<label>بريد مشرف جديد (للمالك فقط، بعد إنشاء حسابه في Supabase Auth)</label><input id="newAdminEmail" type="email">
 <label>اسمه</label><input id="newAdminName"><button class="btn" onclick="addAdmin()">إضافة مشرف</button>`}
 catch(e){box.innerHTML=`<div class="error">${esc(e.message)}</div>`}}
+async function setAccountPassword(id){try{const pw=document.getElementById("pw-"+id).value.trim();
+if(pw.length<4)throw new Error("كلمة المرور 4 أحرف أو أرقام على الأقل");
+await adminRpc("admin_set_password",{p_device_id:id,p_password:pw});toast("غُيّرت كلمة المرور");loadAdmin()}catch(e){toast(e.message)}}
 async function adminDeleteListing(id){if(!adminSession())return;
 if(!confirm("حذف هذا الإعلان كمشرف؟ سيختفي من السوق فوراً."))return;
 try{await adminRpc("admin_delete_listing",{p_listing_id:id,p_note:""});toast("حُذف الإعلان");
