@@ -132,8 +132,8 @@ if(!r.ok)throw new Error(data?.message||data?.error_description||data?.msg||("ت
 const rpc=(name,args,auth)=>api("/rest/v1/rpc/"+name,{method:"POST",body:JSON.stringify(args)},auth);
 function photoUrl(p){return BASE+"/storage/v1/object/public/listing-photos/"+p.split("/").map(encodeURIComponent).join("/")}
 function fd(l){return Array.isArray(l.food_details)?l.food_details[0]:l.food_details}
-function modeLabel(l){return l.kind==="food"?"حفظ النعمة":({sale:"بيع",rent:"إيجار",gift:"إهداء"}[l.mode]||l.mode)}
-function priceLabel(l){if(l.kind==="food"||l.mode==="gift")return "مجاناً";const p=Number(l.price||0).toLocaleString("ar-SA");return p+" ر.س"+(l.mode==="rent"?" / "+({day:"يومي",week:"أسبوعي",month:"شهري"}[l.rent_period]||""):"")}
+function modeLabel(l){return l.kind==="food"?"حفظ النعمة":({sale:"بيع",rent:"إيجار",gift:"إهداء",borrow:"استعارة"}[l.mode]||l.mode)}
+function priceLabel(l){if(l.kind==="food"||l.mode==="gift")return "مجاناً";if(l.mode==="borrow")return "استعارة · "+({hour:"بالساعة",day:"باليوم",week:"بالأسبوع",month:"بالشهر"}[l.rent_period]||"");const p=Number(l.price||0).toLocaleString("ar-SA");return p+" ر.س"+(l.mode==="rent"?" / "+({hour:"بالساعة",day:"يومي",week:"أسبوعي",month:"شهري"}[l.rent_period]||""):"")}
 function statusLabel(s){return({available:"متاح",reserved:"محجوز",completed:"مكتمل",expired:"منتهي"}[s]||s)}
 function favs(){return store.get("favorites",[])}
 function card(l,mine=false){const own=store.get("mine",[]).some(m=>m.id===l.id),ps=(l.listing_photos||[]).slice().sort((a,b)=>a.sort_order-b.sort_order);const f=favs().includes(l.id);
@@ -173,7 +173,7 @@ $("nav").innerHTML=NAV.map(n=>`<button data-v="${n[0]}" onclick="show('${n[0]}')
 function chips(el,items,val,fn){$(el).innerHTML=items.map(i=>`<button class="chip ${i[0]===val?"on":""} ${el==="modeChips"?"amber":""}" onclick="${fn}('${i[0]}')">${i[1]}</button>`).join("")}
 function setKind(v){kindFilter=v;drawChips();render()}function setMode(v){modeFilter=v;drawChips();render()}
 function drawChips(){chips("kindChips",[["all","🏠 الكل"],["goods","🛠️ سلع ومعدات"],["service","🧰 خدمات محلية"]],kindFilter,"setKind");
-chips("modeChips",[["all","✨ الكل"],["sale","🏷️ بيع"],["rent","🔑 إيجار"],["gift","🎁 إهداء"]],modeFilter,"setMode")}
+chips("modeChips",[["all","✨ الكل"],["sale","🏷️ بيع"],["rent","🔑 إيجار"],["borrow","🤝 استعارة"],["gift","🎁 إهداء"]],modeFilter,"setMode")}
 $("cat").innerHTML='<option value="all">كل الأقسام</option>'+[...GOODS,...SERVICES].filter((v,i,a)=>a.indexOf(v)===i).map(c=>`<option>${c}</option>`).join("");
 ["q","cat","sort"].forEach(id=>$(id).addEventListener("input",render));
 async function ensureRegistered(){const p=store.get("profile",null);if(p?.device_id)return p;
@@ -235,7 +235,7 @@ function openEditor(kind="goods"){photos=[];$("editorTitle").textContent=kind===
 const cats=kind==="food"?["حفظ النعمة"]:kind==="service"?SERVICES:GOODS;
 $("editor").innerHTML=`
 ${kind!=="food"?`<label>النوع</label><select id="eKind" onchange="openEditor(this.value)"><option value="goods" ${kind==="goods"?"selected":""}>سلع ومعدات</option><option value="service" ${kind==="service"?"selected":""}>خدمات محلية</option><option value="food">حفظ النعمة</option></select>
-<label>الوضع</label><select id="eMode" onchange="modeFields()"><option value="sale">بيع</option><option value="rent">إيجار</option><option value="gift">إهداء</option></select>
+<label>الوضع</label><select id="eMode" onchange="modeFields()"><option value="sale">بيع</option><option value="rent">إيجار</option><option value="borrow">استعارة</option><option value="gift">إهداء</option></select>
 <div id="modeBox"></div>`:`<input type="hidden" id="eKind" value="food"><input type="hidden" id="eMode" value="gift">`}
 <label>القسم</label><select id="eCat">${cats.map(c=>`<option>${c}</option>`).join("")}</select>
 <label>العنوان *</label><input id="eTitle" maxlength="120">
@@ -261,8 +261,8 @@ ${kind==="food"?`<div class="row"><div><label>الكمية التقريبية</l
 <button class="btn light" onclick="show('${kind==="food"?"food":"market"}')">إلغاء</button>`;
 if(kind!=="food")modeFields();show("editor")}
 function modeFields(){const m=$("eMode").value;$("modeBox").innerHTML=m==="gift"?"":
-`<div class="row"><div><label>${m==="rent"?"سعر الإيجار *":"السعر *"} (ر.س)</label><input id="ePrice" type="number" min="0" step="0.01"></div>
-${m==="rent"?`<div><label>مدة الإيجار</label><select id="eRent"><option value="day">يومي</option><option value="week">أسبوعي</option><option value="month">شهري</option></select></div>
+`<div class="row">${m==="borrow"?"":`<div><label>${m==="rent"?"سعر الإيجار *":"السعر *"} (ر.س)</label><input id="ePrice" type="number" min="0" step="0.01"></div>`}
+${(m==="rent"||m==="borrow")?`<div><label>${m==="borrow"?"مدة الاستعارة":"مدة الإيجار"}</label><select id="eRent"><option value="hour">بالساعة</option><option value="day">يومي</option><option value="week">أسبوعي</option><option value="month">شهري</option></select></div>
 <div><label>تأمين مسترد (اختياري)</label><input id="eDeposit" type="number" min="0" step="0.01"></div>`:""}</div>`}
 async function compress(file){const bmp=await createImageBitmap(file);const scale=Math.min(1,1400/Math.max(bmp.width,bmp.height));
 const c=document.createElement("canvas");c.width=Math.round(bmp.width*scale);c.height=Math.round(bmp.height*scale);
@@ -281,10 +281,10 @@ if(title.length<2)throw new Error("اكتب عنوان الإعلان");
 const paths=[];for(const p of photos)paths.push(await uploadPhoto(p,prof.device_id));
 const payload={kind,mode,category:$("eCat").value,title,description:$("eDesc").value.trim(),
 condition:kind==="food"?null:($("eCond").value||null),
-price:mode==="gift"?null:Number($("ePrice")?.value||0),rent_period:mode==="rent"?$("eRent").value:null,
-deposit:mode==="rent"&&$("eDeposit")?.value?Number($("eDeposit").value):null,
+price:(mode==="gift"||mode==="borrow")?null:Number($("ePrice")?.value||0),rent_period:(mode==="rent"||mode==="borrow")?$("eRent").value:null,
+deposit:(mode==="rent"||mode==="borrow")&&$("eDeposit")?.value?Number($("eDeposit").value):null,
 show_phone:!!prof.show_phone,show_whatsapp:!!prof.show_whatsapp,phone:prof.phone||null,whatsapp:prof.whatsapp||null,photo_paths:paths};
-if(mode!=="gift"&&!(payload.price>=0&&$("ePrice").value))throw new Error("اكتب السعر");
+if(mode!=="gift"&&mode!=="borrow"&&!(payload.price>=0&&$("ePrice").value))throw new Error("اكتب السعر");
 if(kind==="food"){const until=$("eUntil").value;if(!until||new Date(until)<=new Date())throw new Error("آخر وقت للأخذ يجب أن يكون قادماً");
 if($("ePlace").value.trim().length<3)throw new Error("اكتب وصف مكان المنزل");
 Object.assign(payload,{quantity:$("eQty").value.trim(),packaging:$("ePack").value,
