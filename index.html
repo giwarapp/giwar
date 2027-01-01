@@ -90,11 +90,6 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(680px,94vw);width:680
 <label class="check"><input type="checkbox" id="pShowWa"> إظهار واتساب في إعلاناتي</label>
 <p class="small">لا يظهر الرقم لأي جار إلا بتفعيلك هنا وتفعيله في الإعلان نفسه.</p>
 <button class="btn amber" id="saveProfile">حفظ وتسجيل الجهاز</button> <button class="btn light" id="logoutBtn">تسجيل الخروج</button> <button class="btn light" id="notifyBtn">🔔 تفعيل إشعارات الرسائل</button></div>
-<div class="panel"><h2>ربط جهاز آخر</h2><p class="small">لتوحيد إعلاناتك ومحادثاتك بين التطبيق والويب: أنشئ رمز ربط من الجهاز الأساسي، ثم أدخله في الجهاز الثاني خلال 10 دقائق.</p>
-<button class="btn amber" id="createLink">إنشاء رمز ربط</button> <span id="linkCode" style="font-size:26px;font-weight:800;letter-spacing:4px"></span>
-<label>أو أدخل رمز ربط من جهازك الآخر</label><input id="linkInput" inputmode="numeric" maxlength="6" placeholder="6 أرقام">
-<button class="btn light" id="redeemLink">ربط هذا الجهاز</button></div>
-<div class="panel"><h2>إضافة جوار للشاشة الرئيسة</h2><p class="small">على آيفون من سفاري: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». على أندرويد من كروم: زر (⋮) ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p></div>
 <div class="panel"><button class="btn amber" style="width:100%" onclick="document.getElementById('aboutBody').classList.toggle('hidden')">من نحن</button><div id="aboutBody" class="hidden"><div style="text-align:center;padding:14px 0 4px"><svg viewBox="0 0 512 512" style="width:110px;height:110px;border-radius:26px;background:#23272b;padding:14px"><path d="M92 282 196 178l104 104v118H92z" fill="#f7f3ea"/><path d="M252 282l82-82 86 86v114H252z" fill="#d97706"/><rect x="172" y="306" width="48" height="94" rx="24" fill="#23272b"/><circle cx="386" cy="126" r="34" fill="#f59e0b"/></svg><div style="font-weight:800;font-size:20px;margin-top:6px">جوار Giwar</div></div>
 
 <p><b>جوار Giwar</b> تطبيق وموقع يخدم أهل <b>حي النخيل بالهفوف</b>، يقرّب الجيران: بيع وشراء السلع المستعملة والمعدات، وإيجارها وإهداؤها، والخدمات المحلية بين أهل الحي، وقسم <b>حفظ النعمة</b> لوضع فائض الطعام أمام المنزل ليأخذه من يحتاجه.</p>
@@ -111,6 +106,11 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(680px,94vw);width:680
 <li>يخلي مالك التطبيق والمشرفون مسؤوليتهم عن أي سوء تفاهم أو خلاف ينشأ بين أهل الحي فيما يتعلق بمعاملاتهم في التطبيق، فهي بين أطرافها وحدهم.</li>
 <li><b>مالك التطبيق:</b> (أبوناصر)، من أهل الحي، وهو المشرف الرئيس.</li>
 </ul></div></div>
+<div class="panel"><h2>ربط جهاز آخر</h2><p class="small">لتوحيد إعلاناتك ومحادثاتك بين التطبيق والويب: أنشئ رمز ربط من الجهاز الأساسي، ثم أدخله في الجهاز الثاني خلال 10 دقائق.</p>
+<button class="btn amber" id="createLink">إنشاء رمز ربط</button> <span id="linkCode" style="font-size:26px;font-weight:800;letter-spacing:4px"></span>
+<label>أو أدخل رمز ربط من جهازك الآخر</label><input id="linkInput" inputmode="numeric" maxlength="6" placeholder="6 أرقام">
+<button class="btn light" id="redeemLink">ربط هذا الجهاز</button></div>
+<div class="panel"><h2>إضافة جوار للشاشة الرئيسة</h2><p class="small">على آيفون من سفاري: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية». على أندرويد من كروم: زر (⋮) ثم «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</p></div>
 <div class="panel"><h2>قسم المشرفين</h2><div id="adminBox"></div></div>
 </section>
 <section id="view-editor" class="hidden"><div class="panel"><h2 id="editorTitle">إضافة إعلان</h2><div id="editor"></div></div></section>
