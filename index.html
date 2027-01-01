@@ -321,7 +321,7 @@ if(openConv!==id)return;
 if($("chatName"))$("chatName").textContent=r.other_name||"جار";
 if($("chatListing"))$("chatListing").textContent=r.listing_title||"";
 const b=$("bubbles");if(!b)return;const nearBottom=b.scrollHeight-b.scrollTop-b.clientHeight<90;
-b.innerHTML=r.messages.length?r.messages.map(m=>`<div class="bubble ${m.mine?"me":"them"}">${esc(m.body)}<span class="bubbletime">${fmtTime(m.created_at)}</span></div>`).join("")
+b.innerHTML=r.messages.length?r.messages.map(m=>`<div class="bubble ${m.mine?"me":"them"}">${esc(m.body).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;word-break:break-all">$1</a>')}<span class="bubbletime">${fmtTime(m.created_at)}</span></div>`).join("")
 :'<div class="empty">ابدأ المحادثة برسالة لطيفة للجار.</div>';
 if(!silent||nearBottom)b.scrollTop=b.scrollHeight;
 updateBell()}catch(e){if(!silent)toast(e.message)}}
