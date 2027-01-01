@@ -148,7 +148,7 @@ const s=$("sort").value;a.sort((x,y)=>s==="old"?new Date(x.created_at)-new Date(
 function render(){const a=filtered();$("marketGrid").innerHTML=a.length?a.map(l=>card(l)).join(""):'<div class="empty">لا إعلانات مطابقة الآن.<br>جرّب تخفيف البحث أو الفلاتر.</div>';
 const food=listings.filter(l=>l.kind==="food"&&l.status!=="expired"&&(!fd(l)?.pickup_until||new Date(fd(l).pickup_until)>new Date()))
 .sort((x,y)=>new Date(fd(x)?.pickup_until||0)-new Date(fd(y)?.pickup_until||0));
-$("foodGrid").innerHTML=food.length?food.map(l=>card(l)).join(""):'<div class="empty">لا نعمة متاحة الآن.<br><button class="btn amber" onclick="openEditor(\'food\')">ضع نعمة أمام المنزل</button></div>';
+$("foodGrid").innerHTML=food.length?food.map(l=>card(l)).join(""):'<div class="empty">لا نعمة متاحة الآن.<br>ضع نعمة من زر +</div>';
 const fv=listings.filter(l=>favs().includes(l.id));$("favGrid").innerHTML=fv.length?fv.map(l=>card(l)).join(""):'<div class="empty">لا مفضلة بعد.<br><button class="btn amber" onclick="show(\'market\')">تصفح السوق</button></div>'}
 function show(v){view=v;if(v!=="editor")store.set("view",v);$("addBtn").style.display=(["messages","mine","profile","editor"].includes(v))?"none":"grid";["market","food","fav","messages","mine","profile","editor"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo({top:0,behavior:"smooth"});
