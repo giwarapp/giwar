@@ -150,7 +150,7 @@ const food=listings.filter(l=>l.kind==="food"&&l.status!=="expired"&&(!fd(l)?.pi
 .sort((x,y)=>new Date(fd(x)?.pickup_until||0)-new Date(fd(y)?.pickup_until||0));
 $("foodGrid").innerHTML=food.length?food.map(l=>card(l)).join(""):'<div class="empty">لا نعمة متاحة الآن.<br><button class="btn amber" onclick="openEditor(\'food\')">ضع نعمة أمام المنزل</button></div>';
 const fv=listings.filter(l=>favs().includes(l.id));$("favGrid").innerHTML=fv.length?fv.map(l=>card(l)).join(""):'<div class="empty">لا مفضلة بعد.<br><button class="btn amber" onclick="show(\'market\')">تصفح السوق</button></div>'}
-function show(v){view=v;if(v!=="editor")store.set("view",v);$("addBtn").style.display=(v==="messages"||v==="editor")?"none":"grid";["market","food","fav","messages","mine","profile","editor"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
+function show(v){view=v;if(v!=="editor")store.set("view",v);$("addBtn").style.display=(["messages","mine","profile","editor"].includes(v))?"none":"grid";["market","food","fav","messages","mine","profile","editor"].forEach(x=>$("view-"+x).classList.toggle("hidden",x!==v));
 document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));window.scrollTo({top:0,behavior:"smooth"});
 if(v==="mine")loadMine();if(v==="profile"){fillProfile();renderAdmin()}
 clearInterval(chatTimer);chatTimer=null;
@@ -216,7 +216,7 @@ async function loadMine(){const st=$("mineState");if(!store.get("profile",{}).de
 st.innerHTML='<div class="empty">جارٍ تحميل إعلاناتك…</div>';
 try{const mine=await rpc("my_listings",{p_device_token:token()});store.set("mine",mine);
 const full=mine.map(m=>{const pub=listings.find(l=>l.id===m.id);return pub?{...m,listing_photos:pub.listing_photos,food_details:pub.food_details}:m});
-st.innerHTML="";$("mineGrid").innerHTML=full.length?full.map(l=>card(l,true)).join(""):'<div class="empty">لا إعلانات لك بعد.<br>اضغط زر + لنشر أول إعلان.</div>'}
+st.innerHTML="";$("mineGrid").innerHTML=full.length?full.map(l=>card(l,true)).join(""):'<div class="empty">لا إعلانات لك بعد.<br>انشر إعلانك من زر + في السوق.</div>'}
 catch(e){st.innerHTML=`<div class="error">${esc(e.message)} <button class="btn light" onclick="loadMine()">إعادة المحاولة</button></div>`}}
 async function setStatus(id,s){try{await rpc("set_listing_status",{p_device_token:token(),p_listing_id:id,p_status:s});toast("حُدثت الحالة");await loadListings();loadMine()}catch(e){toast(e.message)}}
 async function deleteMine(id){if(!confirm("حذف هذا الإعلان؟"))return;try{await rpc("delete_listing",{p_device_token:token(),p_listing_id:id});toast("حُذف الإعلان");await loadListings();loadMine()}catch(e){toast(e.message)}}
