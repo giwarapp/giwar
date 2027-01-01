@@ -89,7 +89,7 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(680px,94vw);width:680
 <label class="check"><input type="checkbox" id="pShowPhone"> إظهار رقم جوالي في إعلاناتي</label>
 <label class="check"><input type="checkbox" id="pShowWa"> إظهار واتساب في إعلاناتي</label>
 <p class="small">لا يظهر الرقم لأي جار إلا بتفعيلك هنا وتفعيله في الإعلان نفسه.</p>
-<button class="btn amber" id="saveProfile">حفظ وتسجيل الجهاز</button> <button class="btn light" id="logoutBtn">تسجيل الخروج</button></div>
+<button class="btn amber" id="saveProfile">حفظ وتسجيل الجهاز</button> <button class="btn light" id="logoutBtn">تسجيل الخروج</button> <button class="btn light" id="notifyBtn">🔔 تفعيل إشعارات الرسائل</button></div>
 <div class="panel"><h2>ربط جهاز آخر</h2><p class="small">لتوحيد إعلاناتك ومحادثاتك بين التطبيق والويب: أنشئ رمز ربط من الجهاز الأساسي، ثم أدخله في الجهاز الثاني خلال 10 دقائق.</p>
 <button class="btn amber" id="createLink">إنشاء رمز ربط</button> <span id="linkCode" style="font-size:26px;font-weight:800;letter-spacing:4px"></span>
 <label>أو أدخل رمز ربط من جهازك الآخر</label><input id="linkInput" inputmode="numeric" maxlength="6" placeholder="6 أرقام">
@@ -171,6 +171,7 @@ $("pShowPhone").checked=!!p.show_phone;$("pShowWa").checked=!!p.show_whatsapp;
 $("profileState").textContent=p.device_id?("مسجل باسم "+p.name+" · يمكنك النشر فوراً"):"أول مرة: الاسم ورمز الحي فقط، ثم يتذكرهما هذا المتصفح، وتنشر فوراً دون اعتماد."}
 $("createLink").onclick=async()=>{try{await ensureRegistered();const r=await rpc("create_device_link",{p_device_token:token()});$("linkCode").textContent=r.code;toast("أدخل هذا الرمز في جهازك الثاني خلال 10 دقائق")}catch(e){toast(e.message)}};
 $("redeemLink").onclick=async()=>{try{await ensureRegistered();const code=$("linkInput").value.trim();if(code.length!==6)throw new Error("اكتب رمز الربط 6 أرقام");const r=await rpc("redeem_device_link",{p_device_token:token(),p_code:code});const p=store.get("profile",{});store.set("profile",{...p,...r,name:r.display_name});$("linkInput").value="";fillProfile();updateBell();toast("تم الربط، توحدت إعلاناتك ومحادثاتك")}catch(e){toast(e.message)}};
+$("notifyBtn").onclick=async()=>{if(!window.Notification){toast("متصفحك لا يدعم الإشعارات");return}const r=await Notification.requestPermission();toast(r==="granted"?"فُعّلت إشعارات الرسائل":"لم يُسمح بالإشعارات")};
 $("logoutBtn").onclick=()=>{if(!store.get("profile",{}).device_id){toast("أنت غير مسجل أصلاً");return}if(!confirm("تسجيل الخروج من هذا الجهاز؟ ستبقى إعلاناتك ومحادثاتك مربوطة بتسجيلك الحالي، ولن تراها بعد الخروج إلا إذا عدت بنفس الجهاز قبل الخروج. للنشر أو المراسلة بعدها سجّل الاسم ورمز الحي من جديد."))return;["profile","device_token","mine"].forEach(k=>localStorage.removeItem("giwar_"+k));fillProfile();updateBell();toast("تم تسجيل الخروج من هذا الجهاز")};
 $("saveProfile").onclick=async()=>{try{const name=$("pName").value.trim(),code=$("pCode").value.trim();
 if(name.length<2)throw new Error("اكتب الاسم");if(!code&&!store.get("profile",{}).device_id)throw new Error("اكتب رمز الحي");
@@ -334,7 +335,9 @@ function drawBell(){const b=$("bellBadge"),n=unreadTotal+(adminSession()?adminRe
 b.textContent=n.toLocaleString("ar-SA");b.classList.toggle("hidden",!n)}
 async function updateBell(){if(store.get("profile",{}).device_id){
 try{const convs=await rpc("my_conversations",{p_device_token:token()});
-unreadTotal=convs.reduce((a,c)=>a+(c.unread_count||0),0)}catch{}}
+const nu=convs.reduce((a,c)=>a+(c.unread_count||0),0);
+if(nu>unreadTotal&&window.Notification&&Notification.permission==="granted"&&document.hidden){const c=convs.find(x=>x.unread_count>0);try{new Notification("رسالة جديدة في جوار",{body:(c?.other_name||"جار")+" أرسل لك رسالة"})}catch{}}
+unreadTotal=nu}catch{}}
 if(adminSession()){try{const p=await adminRpc("admin_pending",{});
 adminReports=(p.reports||[]).length}catch{adminReports=0}}else adminReports=0;
 drawBell()}
