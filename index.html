@@ -84,7 +84,7 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(680px,94vw);width:680
 <div class="panel"><h2>ملفي</h2><div id="profileState" class="small"></div>
 <label>الاسم *</label><input id="pName" autocomplete="name">
 <label>رمز الحي *</label><input id="pCode" autocomplete="off" placeholder="يُكتب مرة واحدة ولا يُحفظ في الصفحة">
-<div class="row"><div><label>رقم الجوال (مخفي افتراضياً)</label><input id="pPhone" inputmode="tel" placeholder="05xxxxxxxx"></div>
+<div class="row"><div><label>رقم الجوال * (رقم حسابك، مخفي افتراضياً)</label><input id="pPhone" inputmode="tel" placeholder="05xxxxxxxx"></div>
 <div><label>رقم واتساب (إن اختلف)</label><input id="pWa" inputmode="tel" placeholder="05xxxxxxxx"></div></div>
 <label class="check"><input type="checkbox" id="pShowPhone"> إظهار رقم جوالي في إعلاناتي</label>
 <label class="check"><input type="checkbox" id="pShowWa"> إظهار واتساب في إعلاناتي</label>
@@ -165,18 +165,20 @@ chips("modeChips",[["all","✨ الكل"],["sale","🏷️ بيع"],["rent","�
 $("cat").innerHTML='<option value="all">كل الأقسام</option>'+[...GOODS,...SERVICES].filter((v,i,a)=>a.indexOf(v)===i).map(c=>`<option>${c}</option>`).join("");
 ["q","cat","sort"].forEach(id=>$(id).addEventListener("input",render));
 async function ensureRegistered(){const p=store.get("profile",null);if(p?.device_id)return p;
-show("profile");throw new Error("اكتب اسمك ورمز الحي في «ملفي» أولاً ثم اضغط حفظ")}
+show("profile");throw new Error("اكتب اسمك ورقم جوالك ورمز الحي في «ملفي» أولاً ثم اضغط حفظ")}
 function fillProfile(){const p=store.get("profile",{});$("pName").value=p.name||"";$("pPhone").value=p.phone||"";$("pWa").value=p.whatsapp||"";
 $("pShowPhone").checked=!!p.show_phone;$("pShowWa").checked=!!p.show_whatsapp;
-$("profileState").textContent=p.device_id?("مسجل باسم "+p.name+" · يمكنك النشر فوراً"):"أول مرة: الاسم ورمز الحي فقط، ثم يتذكرهما هذا المتصفح، وتنشر فوراً دون اعتماد."}
+$("profileState").textContent=p.device_id?("مسجل باسم "+p.name+" · يمكنك النشر فوراً"):"أول مرة: الاسم ورقم الجوال 05 ورمز الحي. رقم جوالك هو رقم حسابك الأساسي، وبه تدخل من أي جهاز."}
 $("createLink").onclick=async()=>{try{await ensureRegistered();const r=await rpc("create_device_link",{p_device_token:token()});$("linkCode").textContent=r.code;toast("أدخل هذا الرمز في جهازك الثاني خلال 10 دقائق")}catch(e){toast(e.message)}};
 $("redeemLink").onclick=async()=>{try{await ensureRegistered();const code=$("linkInput").value.trim();if(code.length!==6)throw new Error("اكتب رمز الربط 6 أرقام");const r=await rpc("redeem_device_link",{p_device_token:token(),p_code:code});const p=store.get("profile",{});store.set("profile",{...p,...r,name:r.display_name});$("linkInput").value="";fillProfile();updateBell();toast("تم الربط، توحدت إعلاناتك ومحادثاتك")}catch(e){toast(e.message)}};
 $("notifyBtn").onclick=async()=>{if(!window.Notification){toast("متصفحك لا يدعم الإشعارات");return}const r=await Notification.requestPermission();if(r==="granted"){try{notifyNow("جوار Giwar",{body:"فُعّلت إشعارات الرسائل ✅",icon:GIWAR_ICON,badge:GIWAR_ICON})}catch{}}toast(r==="granted"?"فُعّلت إشعارات الرسائل":"لم يُسمح بالإشعارات")};
 $("logoutBtn").onclick=()=>{if(!store.get("profile",{}).device_id){toast("أنت غير مسجل أصلاً");return}if(!confirm("تسجيل الخروج من هذا الجهاز؟ ستبقى إعلاناتك ومحادثاتك مربوطة بتسجيلك الحالي، ولن تراها بعد الخروج إلا إذا عدت بنفس الجهاز قبل الخروج. للنشر أو المراسلة بعدها سجّل الاسم ورمز الحي من جديد."))return;["profile","device_token","mine"].forEach(k=>localStorage.removeItem("giwar_"+k));fillProfile();updateBell();toast("تم تسجيل الخروج من هذا الجهاز")};
 $("saveProfile").onclick=async()=>{try{const name=$("pName").value.trim(),code=$("pCode").value.trim();
-if(name.length<2)throw new Error("اكتب الاسم");if(!code&&!store.get("profile",{}).device_id)throw new Error("اكتب رمز الحي");
-let reg=store.get("profile",{});
-if(code){reg=await rpc("register_device",{p_display_name:name,p_neighborhood_code:code,p_device_token:token()});$("pCode").value=""}
+const phone=$("pPhone").value.replace(/[^0-9]/g,"");
+if(name.length<2)throw new Error("اكتب الاسم");
+if(!/^05[0-9]{8}$/.test(phone))throw new Error("اكتب رقم جوال صحيحاً يبدأ بـ 05 ومكوّناً من 10 أرقام");
+if(!code)throw new Error("اكتب رمز الحي");
+const reg=await rpc("register_phone",{p_display_name:name,p_neighborhood_code:code,p_device_token:token(),p_phone:phone});$("pCode").value="";
 store.set("profile",{...reg,name,phone:$("pPhone").value.trim(),whatsapp:$("pWa").value.trim(),show_phone:$("pShowPhone").checked,show_whatsapp:$("pShowWa").checked});
 fillProfile();updateBell();toast("حُفظت بياناتك، ويمكنك النشر فوراً")}catch(e){toast(e.message)}};
 async function openDetail(id){const l=listings.find(x=>x.id===id)||store.get("mine",[]).find(x=>x.id===id);if(!l)return;
