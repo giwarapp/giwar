@@ -171,7 +171,7 @@ $("pShowPhone").checked=!!p.show_phone;$("pShowWa").checked=!!p.show_whatsapp;
 $("profileState").textContent=p.device_id?("مسجل باسم "+p.name+" · يمكنك النشر فوراً"):"أول مرة: الاسم ورمز الحي فقط، ثم يتذكرهما هذا المتصفح، وتنشر فوراً دون اعتماد."}
 $("createLink").onclick=async()=>{try{await ensureRegistered();const r=await rpc("create_device_link",{p_device_token:token()});$("linkCode").textContent=r.code;toast("أدخل هذا الرمز في جهازك الثاني خلال 10 دقائق")}catch(e){toast(e.message)}};
 $("redeemLink").onclick=async()=>{try{await ensureRegistered();const code=$("linkInput").value.trim();if(code.length!==6)throw new Error("اكتب رمز الربط 6 أرقام");const r=await rpc("redeem_device_link",{p_device_token:token(),p_code:code});const p=store.get("profile",{});store.set("profile",{...p,...r,name:r.display_name});$("linkInput").value="";fillProfile();updateBell();toast("تم الربط، توحدت إعلاناتك ومحادثاتك")}catch(e){toast(e.message)}};
-$("notifyBtn").onclick=async()=>{if(!window.Notification){toast("متصفحك لا يدعم الإشعارات");return}const r=await Notification.requestPermission();toast(r==="granted"?"فُعّلت إشعارات الرسائل":"لم يُسمح بالإشعارات")};
+$("notifyBtn").onclick=async()=>{if(!window.Notification){toast("متصفحك لا يدعم الإشعارات");return}const r=await Notification.requestPermission();if(r==="granted"){try{new Notification("جوار Giwar",{body:"فُعّلت إشعارات الرسائل ✅"})}catch{}}toast(r==="granted"?"فُعّلت إشعارات الرسائل":"لم يُسمح بالإشعارات")};
 $("logoutBtn").onclick=()=>{if(!store.get("profile",{}).device_id){toast("أنت غير مسجل أصلاً");return}if(!confirm("تسجيل الخروج من هذا الجهاز؟ ستبقى إعلاناتك ومحادثاتك مربوطة بتسجيلك الحالي، ولن تراها بعد الخروج إلا إذا عدت بنفس الجهاز قبل الخروج. للنشر أو المراسلة بعدها سجّل الاسم ورمز الحي من جديد."))return;["profile","device_token","mine"].forEach(k=>localStorage.removeItem("giwar_"+k));fillProfile();updateBell();toast("تم تسجيل الخروج من هذا الجهاز")};
 $("saveProfile").onclick=async()=>{try{const name=$("pName").value.trim(),code=$("pCode").value.trim();
 if(name.length<2)throw new Error("اكتب الاسم");if(!code&&!store.get("profile",{}).device_id)throw new Error("اكتب رمز الحي");
@@ -336,7 +336,7 @@ b.textContent=n.toLocaleString("ar-SA");b.classList.toggle("hidden",!n)}
 async function updateBell(){if(store.get("profile",{}).device_id){
 try{const convs=await rpc("my_conversations",{p_device_token:token()});
 const nu=convs.reduce((a,c)=>a+(c.unread_count||0),0);
-if(nu>unreadTotal&&window.Notification&&Notification.permission==="granted"&&document.hidden){const c=convs.find(x=>x.unread_count>0);try{new Notification("رسالة جديدة في جوار",{body:(c?.other_name||"جار")+" أرسل لك رسالة"})}catch{}}
+if(nu>unreadTotal&&window.Notification&&Notification.permission==="granted"){const c=convs.find(x=>x.unread_count>0);try{new Notification("رسالة جديدة في جوار",{body:(c?.other_name||"جار")+" أرسل لك رسالة"})}catch{}}
 unreadTotal=nu}catch{}}
 if(adminSession()){try{const p=await adminRpc("admin_pending",{});
 adminReports=(p.reports||[]).length}catch{adminReports=0}}else adminReports=0;
@@ -378,7 +378,7 @@ async function adminAct(name,args){try{await adminRpc(name,args);toast("تم");a
 async function addAdmin(){adminAct("admin_add_admin",{p_email:$("newAdminEmail").value.trim(),p_display_name:$("newAdminName").value.trim()})}
 drawChips();show("market");loadListings();updateBell();
 window.addEventListener("online",loadListings);
-setInterval(updateBell,30000);
+setInterval(updateBell,10000);
 
 </script>
 </body></html>
