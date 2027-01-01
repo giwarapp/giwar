@@ -59,12 +59,12 @@ dialog{border:0;border-radius:24px;padding:0;max-width:min(680px,94vw);width:680
 .bubble.them{align-self:flex-end;background:#fff;border:1px solid var(--line);border-start-end-radius:6px}
 .bubbletime{display:block;font-size:11px;opacity:.75;margin-top:4px}
 .chatrow{display:flex;gap:9px;align-items:flex-end}.chatrow textarea{flex:1;min-height:52px;max-height:120px;resize:vertical;border-radius:18px}
-.sendbtn{flex:0 0 auto;width:56px;height:56px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--amber2),var(--amber));color:#fff;font-size:23px;cursor:pointer;box-shadow:0 12px 26px #d977064d,inset 0 1px 0 #ffffff4d;display:grid;place-items:center}
+.sendbtn{flex:0 0 auto;width:84px;height:84px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--amber2),var(--amber));color:#fff;font-size:23px;cursor:pointer;box-shadow:0 12px 26px #d977064d,inset 0 1px 0 #ffffff4d;display:grid;place-items:center}
 .sendbtn:active{transform:scale(.92);box-shadow:0 6px 14px #d9770640}.sendbtn:disabled{opacity:.55;box-shadow:none}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="logo"><img src="logo.jpg" alt="شعار نخيلنا" style="width:56px;height:56px;border-radius:16px;object-fit:cover"></div><div><h1>نخيلنا <span style="font-size:13px;font-weight:700;white-space:nowrap">حي النخيل بالهفوف</span></h1><div class="sub">سلع وخدمات بين الجيران</div></div><button class="bell" id="bellBtn" onclick="bellTap()" aria-label="الإشعارات">🔔<span class="bellbadge hidden" id="bellBadge"></span></button></div></header>
+<header><div class="brand"><div class="logo"><img src="logo.jpg" alt="شعار نخيلنا" style="width:84px;height:84px;border-radius:50%;object-fit:cover"></div><div><h1>نخيلنا <span style="font-size:13px;font-weight:700;white-space:nowrap">حي النخيل بالهفوف</span></h1><div class="sub">سلع وخدمات بين الجيران</div></div><button class="bell" id="bellBtn" onclick="bellTap()" aria-label="الإشعارات">🔔<span class="bellbadge hidden" id="bellBadge"></span></button></div></header>
 <main class="wrap">
 <section id="view-market">
 <div class="searchwrap"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" class="search" placeholder="ابحث عن سلعة أو خدمة في الحي…"></div>
