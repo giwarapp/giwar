@@ -161,7 +161,7 @@ $("nav").innerHTML=NAV.map(n=>`<button data-v="${n[0]}" onclick="show('${n[0]}')
 function chips(el,items,val,fn){$(el).innerHTML=items.map(i=>`<button class="chip ${i[0]===val?"on":""} ${el==="modeChips"?"amber":""}" onclick="${fn}('${i[0]}')">${i[1]}</button>`).join("")}
 function setKind(v){kindFilter=v;drawChips();render()}function setMode(v){modeFilter=v;drawChips();render()}
 function drawChips(){chips("kindChips",[["all","🏠 الكل"],["goods","🛠️ سلع ومعدات"],["service","🧰 خدمات محلية"]],kindFilter,"setKind");
-chips("modeChips",[["all","✨ الأوضاع"],["sale","🏷️ بيع"],["rent","🔑 إيجار"],["gift","🎁 إهداء"]],modeFilter,"setMode")}
+chips("modeChips",[["all","✨ الكل"],["sale","🏷️ بيع"],["rent","🔑 إيجار"],["gift","🎁 إهداء"]],modeFilter,"setMode")}
 $("cat").innerHTML='<option value="all">كل الأقسام</option>'+[...GOODS,...SERVICES].filter((v,i,a)=>a.indexOf(v)===i).map(c=>`<option>${c}</option>`).join("");
 ["q","cat","sort"].forEach(id=>$(id).addEventListener("input",render));
 async function ensureRegistered(){const p=store.get("profile",null);if(p?.device_id)return p;
