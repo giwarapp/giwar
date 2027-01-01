@@ -182,7 +182,7 @@ function fillProfile(){const p=store.get("profile",{});$("pName").value=p.name||
 $("pShowPhone").checked=!!p.show_phone;$("pShowWa").checked=!!p.show_whatsapp;
 $("profileState").textContent=p.device_id?("مسجل باسم "+p.name+" · يمكنك النشر فوراً"):"أول مرة: الاسم ورقم الجوال 05 وكلمة مرور تختارها. رقم جوالك هو رقم حسابك، وبكلمة المرور تدخل من أي جهاز."}
 $("notifyBtn").onclick=async()=>{if(!window.Notification){toast("متصفحك لا يدعم الإشعارات");return}const r=await Notification.requestPermission();if(r==="granted"){try{notifyNow("جوار Giwar",{body:"فُعّلت إشعارات الرسائل ✅",icon:GIWAR_ICON,badge:GIWAR_ICON})}catch{}}toast(r==="granted"?"فُعّلت إشعارات الرسائل":"لم يُسمح بالإشعارات")};
-$("logoutBtn").onclick=()=>{if(!store.get("profile",{}).device_id){toast("أنت غير مسجل أصلاً");return}if(!confirm("تسجيل الخروج من هذا الجهاز؟ ستبقى إعلاناتك ومحادثاتك مربوطة بتسجيلك الحالي، ولن تراها بعد الخروج إلا إذا عدت بنفس الجهاز قبل الخروج. للنشر أو المراسلة بعدها سجّل الاسم ورمز الحي من جديد."))return;["profile","device_token","mine"].forEach(k=>localStorage.removeItem("giwar_"+k));fillProfile();updateBell();toast("تم تسجيل الخروج من هذا الجهاز")};
+$("logoutBtn").onclick=()=>{if(!store.get("profile",{}).device_id){toast("أنت غير مسجل أصلاً");return}if(!confirm("تسجيل الخروج من هذا الجهاز؟ ستبقى إعلاناتك ومحادثاتك مربوطة بتسجيلك الحالي، ولن تراها بعد الخروج إلا إذا عدت بنفس الجهاز قبل الخروج. للنشر أو المراسلة بعدها سجّل الاسم وكلمة المرور من جديد."))return;["profile","device_token","mine"].forEach(k=>localStorage.removeItem("giwar_"+k));fillProfile();updateBell();toast("تم تسجيل الخروج من هذا الجهاز")};
 $("saveProfile").onclick=async()=>{try{const name=$("pName").value.trim(),code=$("pCode").value.trim();
 const phone=$("pPhone").value.replace(/[^0-9]/g,"");
 if(name.length<2)throw new Error("اكتب الاسم");
@@ -306,7 +306,7 @@ const d=$("detail");if(d.open)d.close();show("messages");openChat(c.conversation
 catch(e){toast(e.message)}}
 async function loadConversations(silent){const st=$("convState"),list=$("convList");
 if(openConv)return;
-if(!store.get("profile",{}).device_id){st.innerHTML='<div class="empty"><div style="font-size:52px">💬</div><b style="color:var(--ink);font-size:18px">سجّل أولاً لتراسل الجيران</b><br>اكتب اسمك ورمز الحي في «ملفي» مرة واحدة، ثم راسل أي معلن من صفحة إعلانه.<br><button class="btn amber" onclick="show(\'profile\')">إلى ملفي</button></div>';list.innerHTML="";return}
+if(!store.get("profile",{}).device_id){st.innerHTML='<div class="empty"><div style="font-size:52px">💬</div><b style="color:var(--ink);font-size:18px">سجّل أولاً لتراسل الجيران</b><br>اكتب اسمك وكلمة المرور في «ملفي» مرة واحدة، ثم راسل أي معلن من صفحة إعلانه.<br><button class="btn amber" onclick="show(\'profile\')">إلى ملفي</button></div>';list.innerHTML="";return}
 if(!silent)st.innerHTML='<div class="empty">جارٍ تحميل محادثاتك…</div>';
 try{const convs=await rpc("my_conversations",{p_device_token:token()});
 unreadTotal=convs.reduce((a,c)=>a+(c.unread_count||0),0);drawBell();
